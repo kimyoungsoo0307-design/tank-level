@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>가스탱크 통합 레벨 변환기 (산소·질소·알곤·탄산)</title>
+  <meta name="claude:search" content="산소·질소·알곤·탄산 탱크 레벨(mmH₂O)을 kg으로 바꾸는 변환기. 측정값을 기록하고 기준표를 볼 수 있다." />
+  <meta name="theme-color" content="#0284c7" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="가스변환기" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230284c7'/%3E%3Cstop offset='100%25' stop-color='%234f46e5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='192' height='192' rx='42' fill='url(%23g)'/%3E%3Ctext x='96' y='100' text-anchor='middle' font-family='sans-serif' font-size='54' font-weight='800' fill='white'%3EGAS%3C/text%3E%3Ctext x='96' y='142' text-anchor='middle' font-family='sans-serif' font-size='26' font-weight='700' fill='%23e0f2fe'%3E4%EC%A2%85 kg%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230284c7'/%3E%3Cstop offset='100%25' stop-color='%234f46e5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='192' height='192' rx='42' fill='url(%23g)'/%3E%3Ctext x='96' y='100' text-anchor='middle' font-family='sans-serif' font-size='54' font-weight='800' fill='white'%3EGAS%3C/text%3E%3Ctext x='96' y='142' text-anchor='middle' font-family='sans-serif' font-size='26' font-weight='700' fill='%23e0f2fe'%3E4%EC%A2%85 kg%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-subtle: #64748b;
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+      --info-bg: #dbeafe;
+      --info-text: #1e40af;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --radius: 14px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 18px 14px 44px;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(2, 132, 199, 0.25);
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .header .subtitle {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover { background: var(--surface-soft); border-color: #94a3b8; }
+    .btn:active { transform: translateY(1px); }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+
+    .btn-dark {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #fff;
+    }
+    .btn-dark:hover { background: #1e293b; border-color: #1e293b; }
+
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .btn-danger-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--text-subtle);
+      padding: 6px 8px;
+      font-size: 12px;
+    }
+    .btn-danger-ghost:hover {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    /* 4-Tank Grid */
+    .tanks-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .tank-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--accent, #0284c7);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tank-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tank-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .gas-badge {
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      border: 1px solid var(--accent-border);
+    }
+
+    .tank-name {
+      font-size: 17px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .tank-spec {
+      font-size: 11.5px;
+      color: var(--text-subtle);
+      margin-top: 2px;
+    }
+
+    .pressure-toggle {
+      display: inline-flex;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 2px;
+      gap: 2px;
+      flex-wrap: wrap;
+    }
+
+    .p-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .p-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .input-row {
+      display: flex;
+      align-items: stretch;
+      gap: 6px;
+    }
+
+    .input-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .level-input {
+      width: 100%;
+      height: 48px;
+      padding: 0 64px 0 14px;
+      font-size: 24px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      background: var(--surface-soft);
+      border: 2px solid var(--border-strong);
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .level-input:focus {
+      background: #fff;
+      border-color: var(--accent);
+    }
+
+    .input-unit {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-subtle);
+      pointer-events: none;
+    }
+
+    .step-btn {
+      height: 48px;
+      padding: 0 10px;
+      font-size: 12.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .level-slider {
+      flex: 1;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .slider-max {
+      font-size: 11px;
+      color: var(--text-subtle);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .result-panel {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .result-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .status-exact { background: var(--ok-bg); color: var(--ok-text); }
+    .status-interp { background: var(--info-bg); color: var(--info-text); }
+    .status-warn { background: var(--warn-bg); color: var(--warn-text); }
+
+    .kg-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .kg-main {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .kg-num {
+      font-size: 36px;
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      color: var(--accent-dark);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kg-unit {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .btn-copy-gas {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      padding: 6px 11px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+    .btn-copy-gas:hover { opacity: 0.92; background: var(--accent); border-color: var(--accent); }
+
+    .fill-bar-wrap {
+      margin: 10px 0 8px;
+      position: relative;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+    }
+
+    .fill-bar {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    .fill-mark-90 {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 90%;
+      width: 2px;
+      background: #f59e0b;
+    }
+
+    .mini-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mini-stat {
+      background: rgba(255, 255, 255, 0.82);
+      border-radius: 8px;
+      padding: 6px 8px;
+    }
+
+    .mini-stat-label {
+      font-size: 10.5px;
+      color: var(--text-subtle);
+      font-weight: 600;
+    }
+
+    .mini-stat-val {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .interp-line {
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.86);
+      padding: 6px 9px;
+      border-radius: 8px;
+      border: 1px dashed var(--accent-border);
+      display: none;
+    }
+    .interp-line.visible { display: block; }
+
+    /* Cards below */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #fff;
+    }
+
+    .table-scroll {
+      max-height: 360px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+      font-size: 13px;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      background: #f8fafc;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 12px;
+      text-align: right;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border-strong);
+      z-index: 1;
+      white-space: nowrap;
+    }
+
+    thead th:first-child, tbody td:first-child {
+      text-align: left;
+    }
+
+    tbody td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+    }
+
+    tbody tr.ref-row { cursor: pointer; }
+    tbody tr.ref-row:hover { background: #f0f9ff; }
+    tbody tr.ref-row.is-active { background: #e0f2fe; font-weight: 800; }
+    tbody tr.ref-row.is-neighbor { background: #f8fafc; }
+
+    .log-sub {
+      display: block;
+      font-size: 11px;
+      color: var(--text-subtle);
+      font-weight: 500;
+    }
+
+    .empty-log {
+      padding: 16px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-subtle);
+      background: var(--surface-soft);
+      border: 1px dashed var(--border-strong);
+      border-radius: 10px;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-subtle);
+      margin-top: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .mobile-nav { display: none; }
+
+    @media (max-width: 820px) {
+      .tanks-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 760px) {
+      body { padding-bottom: 72px; }
+      .kg-num { font-size: 32px; }
+      .mobile-nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 62px;
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(8px);
+        border-top: 1px solid var(--border);
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        z-index: 90;
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      .mobile-nav-btn {
+        border: none;
+        background: transparent;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--text-subtle);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        cursor: pointer;
+      }
+      .mobile-nav-btn.active { color: var(--primary); }
+      .toast { bottom: 74px; }
+    }
+    :root { padding-bottom: env(safe-area-inset-bottom, 0px); padding-top: env(safe-area-inset-top, 0px); }
+    .mobile-nav { padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px)); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="title-group">
+        <div class="brand-icon" aria-hidden="true">GAS</div>
+        <div>
+          <h1>가스탱크 통합 레벨 변환기</h1>
+          <p class="subtitle">산소(LO₂) · 질소(LN₂) · 알곤(LAr) · 탄산(LCO₂) 한 화면 동시 변환</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="btnCopyAll" class="btn btn-primary">4개 결과 복사</button>
+        <button type="button" id="btnLogAll" class="btn btn-dark">4개 일괄 기록</button>
+        <button type="button" id="btnResetAll" class="btn">전체 초기화</button>
+      </div>
+    </header>
+
+    <section id="secTanks" class="tanks-grid" aria-label="4개 가스탱크 동시 변환기"></section>
+
+    <section id="secLogs" class="card" aria-label="오늘 일괄 측정 기록">
+      <div class="card-header">
+        <h2 class="card-title">오늘 일괄 측정 기록 (산소·질소·알곤·탄산)</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" id="btnCopyLogs" class="btn btn-sm">엑셀용 복사</button>
+          <button type="button" id="btnClearLogs" class="btn btn-danger-ghost">전체 삭제</button>
+        </div>
+      </div>
+      <div id="logContainer"></div>
+    </section>
+
+    <section id="secTable" class="card" aria-label="가스별 전체 기준표">
+      <div class="card-header">
+        <h2 id="refTableTitle" class="card-title">전체 기준표 (행을 클릭하면 위 입력창에 반영됩니다)</h2>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div class="tabs" id="gasTabs">
+            <button type="button" class="tab-btn active" data-gas="o2">산소 LO₂</button>
+            <button type="button" class="tab-btn" data-gas="n2">질소 LN₂</button>
+            <button type="button" class="tab-btn" data-gas="ar">알곤 LAr</button>
+            <button type="button" class="tab-btn" data-gas="co2">탄산 LCO₂</button>
+          </div>
+          <button type="button" id="btnScrollCurrent" class="btn btn-sm">현재 값 보기</button>
+        </div>
+      </div>
+      <div class="table-scroll" id="refTableScroll">
+        <table>
+          <thead>
+            <tr>
+              <th>레벨 (mmH₂O)</th>
+              <th>부피 (ℓ)</th>
+              <th>충전율 (%)</th>
+              <th>질량 (kg)</th>
+            </tr>
+          </thead>
+          <tbody id="refTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <p class="footer-note">
+      기준표 출처: (주)대웅CT VOLUME TABLE 4종 (산소 CE-20 / 질소 CE-15 / 알곤 DWCE-15.0V / 탄산 20.0TON CO2) · 오프라인 동작 지원
+    </p>
+  </div>
+
+  <nav class="mobile-nav" id="mobileNav" aria-label="하단 메뉴">
+    <button type="button" class="mobile-nav-btn active" data-target="secTanks">
+      <span aria-hidden="true">⚡</span>
+      <span>4탱크 변환</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-target="secLogs">
+      <span aria-hidden="true">📝</span>
+      <span>측정 기록</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-target="secTable">
+      <span aria-hidden="true">📋</span>
+      <span>기준표</span>
+    </button>
+  </nav>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const TANKS = {"o2":{"name":"산소","code":"LO₂","model":"CE-20 (1.00MPa)","vol":"19,490 ℓ","dia":"1,800 mm","density":"1.142 kg/ℓ","color":"#0284c7","colorSoft":"#e0f2fe","colorBorder":"#bae6fd","colorDark":"#0c4a6e","rows":[[100,41,0.2,47],[200,151,0.8,172],[300,314,1.6,359],[400,514,2.6,587],[500,732,3.8,836],[600,955,4.9,1091],[700,1178,6.0,1345],[800,1401,7.2,1600],[900,1624,8.3,1855],[1000,1847,9.5,2109],[1100,2069,10.6,2363],[1200,2292,11.8,2617],[1300,2515,12.9,2872],[1400,2738,14.0,3127],[1500,2961,15.2,3381],[1600,3184,16.3,3636],[1700,3406,17.5,3890],[1800,3629,18.6,4144],[1900,3852,19.8,4399],[2000,4075,20.9,4654],[2100,4298,22.1,4908],[2200,4521,23.2,5163],[2300,4743,24.3,5417],[2400,4966,25.5,5671],[2500,5189,26.6,5926],[2600,5412,27.8,6181],[2700,5635,28.9,6435],[2800,5857,30.1,6689],[2900,6080,31.2,6943],[3000,6303,32.3,7198],[3100,6526,33.5,7453],[3200,6749,34.6,7707],[3300,6972,35.8,7962],[3400,7194,36.9,8216],[3500,7417,38.1,8470],[3600,7640,39.2,8725],[3700,7863,40.3,8980],[3800,8086,41.5,9234],[3900,8309,42.6,9489],[4000,8531,43.8,9742],[4100,8754,44.9,9997],[4200,8977,46.1,10252],[4300,9200,47.2,10506],[4400,9423,48.3,10761],[4500,9646,49.5,11016],[4600,9868,50.6,11269],[4700,10091,51.8,11524],[4800,10314,52.9,11779],[4900,10537,54.1,12033],[5000,10760,55.2,12288],[5100,10982,56.3,12541],[5200,11205,57.5,12796],[5300,11428,58.6,13051],[5400,11651,59.8,13305],[5500,11874,60.9,13560],[5600,12097,62.1,13815],[5691,12299,63.1,14045],[5700,12319,63.2,14068],[5800,12542,64.4,14323],[5900,12765,65.5,14578],[6000,12988,66.6,14832],[6100,13211,67.8,15087],[6200,13434,68.9,15342],[6300,13656,70.1,15595],[6400,13879,71.2,15850],[6500,14102,72.4,16104],[6600,14325,73.5,16359],[6700,14548,74.6,16614],[6800,14771,75.8,16868],[6900,14993,76.9,17122],[7000,15216,78.1,17377],[7100,15439,79.2,17631],[7200,15662,80.4,17886],[7300,15885,81.5,18141],[7400,16108,82.6,18395],[7500,16330,83.8,18649],[7600,16553,84.9,18904],[7700,16776,86.1,19158],[7800,16999,87.2,19413],[7900,17222,88.4,19668],[8000,17444,89.5,19921],[8043,17540,90.0,20031]]},"n2":{"name":"질소","code":"LN₂","model":"CE-15 (1.0MPa)","vol":"15,001 ℓ","dia":"1,540 mm","density":"0.808 kg/ℓ","color":"#0d9488","colorSoft":"#ccfbf1","colorBorder":"#99f6e4","colorDark":"#115e59","rows":[[100,66,0.4,53],[200,233,1.6,188],[300,453,3.0,366],[400,683,4.6,552],[500,914,6.1,739],[600,1144,7.6,924],[700,1375,9.2,1111],[800,1605,10.7,1297],[900,1836,12.2,1483],[1000,2066,13.8,1669],[1100,2297,15.3,1856],[1200,2527,16.8,2042],[1300,2758,18.4,2228],[1400,2988,19.9,2414],[1500,3219,21.5,2601],[1600,3449,23.0,2787],[1700,3680,24.5,2973],[1800,3910,26.1,3159],[1900,4141,27.6,3346],[2000,4371,29.1,3532],[2100,4602,30.7,3718],[2200,4833,32.2,3905],[2300,5063,33.8,4091],[2400,5294,35.3,4278],[2500,5524,36.8,4463],[2600,5755,38.4,4650],[2700,5985,39.9,4836],[2800,6216,41.4,5023],[2900,6446,43.0,5208],[3000,6677,44.5,5395],[3100,6907,46.0,5581],[3170,7069,47.1,5712],[3200,7138,47.6,5768],[3300,7368,49.1,5953],[3400,7599,50.7,6140],[3500,7829,52.2,6326],[3600,8060,53.7,6512],[3700,8290,55.3,6698],[3800,8521,56.8,6885],[3900,8751,58.3,7071],[4000,8982,59.9,7257],[4100,9213,61.4,7444],[4200,9443,62.9,7630],[4300,9674,64.5,7817],[4400,9904,66.0,8002],[4470,10065,67.1,8133],[4500,10135,67.6,8189],[4600,10365,69.1,8375],[4700,10596,70.6,8562],[4800,10826,72.2,8747],[4900,11057,73.7,8934],[5000,11287,75.2,9120],[5100,11518,76.8,9307],[5200,11748,78.3,9492],[5300,11979,79.9,9679],[5400,12209,81.4,9865],[5500,12440,82.9,10052],[5600,12670,84.5,10237],[5700,12901,86.0,10424],[5800,13131,87.5,10610],[5900,13362,89.1,10796],[5960,13500,90.0,10908]]},"ar":{"name":"알곤","code":"LAr","model":"DWCE-15.0V (1.76M)","vol":"14,999 ℓ","dia":"1,640 mm","density":"1.402 kg/ℓ","color":"#4f46e5","colorSoft":"#e0e7ff","colorBorder":"#c7d2fe","colorDark":"#312e81","rows":[[100,25,0.2,35],[200,93,0.6,130],[300,195,1.3,273],[400,322,2.1,451],[500,465,3.1,652],[600,615,4.1,862],[700,766,5.1,1074],[800,917,6.1,1286],[900,1067,7.1,1496],[1000,1218,8.1,1708],[1100,1369,9.1,1919],[1200,1519,10.1,2130],[1300,1670,11.1,2341],[1400,1821,12.1,2553],[1500,1971,13.1,2763],[1600,2122,14.1,2975],[1700,2273,15.2,3187],[1800,2423,16.2,3397],[1900,2574,17.2,3609],[2000,2725,18.2,3820],[2100,2875,19.2,4031],[2200,3026,20.2,4242],[2300,3177,21.2,4454],[2400,3327,22.2,4664],[2500,3478,23.2,4876],[2600,3629,24.2,5088],[2700,3779,25.2,5298],[2800,3930,26.2,5510],[2900,4081,27.2,5722],[3000,4231,28.2,5932],[3100,4382,29.2,6144],[3200,4533,30.2,6355],[3300,4683,31.2,6566],[3400,4834,32.2,6777],[3500,4985,33.2,6989],[3600,5135,34.2,7199],[3700,5286,35.2,7411],[3800,5437,36.2,7623],[3900,5587,37.2,7833],[4000,5738,38.3,8045],[4100,5889,39.3,8256],[4200,6039,40.3,8467],[4300,6190,41.3,8678],[4400,6341,42.3,8890],[4500,6491,43.3,9100],[4600,6642,44.3,9312],[4700,6793,45.3,9524],[4800,6944,46.3,9735],[4900,7094,47.3,9946],[5000,7245,48.3,10157],[5100,7396,49.3,10369],[5200,7546,50.3,10579],[5274,7658,51.1,10737],[5300,7697,51.3,10791],[5400,7848,52.3,11003],[5500,7998,53.3,11213],[5600,8149,54.3,11425],[5700,8300,55.3,11637],[5800,8450,56.3,11847],[5900,8601,57.3,12059],[6000,8752,58.4,12270],[6100,8902,59.4,12481],[6200,9053,60.4,12692],[6300,9204,61.4,12904],[6400,9354,62.4,13114],[6500,9505,63.4,13326],[6600,9656,64.4,13538],[6700,9806,65.4,13748],[6800,9957,66.4,13960],[6900,10108,67.4,14171],[7000,10258,68.4,14382],[7100,10409,69.4,14593],[7200,10560,70.4,14805],[7300,10710,71.4,15015],[7400,10861,72.4,15227],[7454,10942,73.0,15341],[7500,11012,73.4,15439],[7600,11162,74.4,15649],[7700,11313,75.4,15861],[7800,11464,76.4,16073],[7900,11614,77.4,16283],[8000,11765,78.4,16495],[8100,11916,79.4,16706],[8200,12066,80.4,16917],[8300,12217,81.5,17128],[8400,12368,82.5,17340],[8500,12518,83.5,17550],[8600,12669,84.5,17762],[8700,12820,85.5,17974],[8800,12970,86.5,18184],[8900,13121,87.5,18396],[9000,13272,88.5,18607],[9100,13422,89.5,18818],[9151,13499,90.0,18926]]},"co2":{"name":"탄산","code":"LCO₂","model":"20.0TON CO2 (2.3MPa)","vol":"21,521 ℓ","dia":"1,920 mm","color":"#d97706","colorSoft":"#fef3c7","colorBorder":"#fde68a","colorDark":"#78350f","pressures":{"4.3":{"label":"4.3 kg/cm²","density":"1.18 kg/ℓ","rows":[[100,41,0.2,48],[200,153,0.7,180],[300,322,1.5,379],[400,531,2.5,626],[500,766,3.6,902],[600,1011,4.7,1191],[700,1257,5.8,1481],[800,1503,7.0,1771],[900,1749,8.1,2060],[1000,1995,9.3,2350],[1100,2240,10.4,2639],[1200,2486,11.6,2929],[1300,2732,12.7,3218],[1400,2978,13.8,3508],[1500,3223,15.0,3797],[1600,3469,16.1,4086],[1700,3715,17.3,4376],[1800,3961,18.4,4666],[1900,4207,19.5,4956],[2000,4452,20.7,5244],[2100,4698,21.8,5534],[2200,4944,23.0,5824],[2300,5190,24.1,6114],[2400,5435,25.3,6402],[2500,5681,26.4,6692],[2600,5927,27.5,6982],[2700,6173,28.7,7272],[2800,6419,29.8,7562],[2900,6664,31.0,7850],[3000,6910,32.1,8140],[3100,7156,33.3,8430],[3200,7402,34.4,8720],[3300,7648,35.5,9009],[3400,7893,36.7,9298],[3500,8139,37.8,9588],[3600,8385,39.0,9878],[3700,8631,40.1,10167],[3800,8876,41.2,10456],[3900,9122,42.4,10746],[4000,9368,43.5,11036],[4100,9614,44.7,11325],[4200,9860,45.8,11615],[4300,10105,47.0,11904],[4400,10351,48.1,12193],[4500,10597,49.2,12483],[4600,10843,50.4,12773],[4700,11088,51.5,13062],[4800,11334,52.7,13351],[4900,11580,53.8,13641],[5000,11826,55.0,13931],[5100,12072,56.1,14221],[5200,12317,57.2,14509],[5300,12563,58.4,14799],[5400,12809,59.5,15089],[5500,13055,60.7,15379],[5600,13300,61.8,15667],[5700,13546,62.9,15957],[5800,13792,64.1,16247],[5900,14038,65.2,16537],[6000,14284,66.4,16827],[6100,14529,67.5,17115],[6200,14775,68.7,17405],[6300,15021,69.8,17695],[6400,15267,70.9,17985],[6500,15512,72.1,18273],[6600,15758,73.2,18563],[6700,16004,74.4,18853],[6800,16250,75.5,19143],[6900,16496,76.7,19432],[6950,16618,77.2,19576],[7000,16741,77.8,19721],[7100,16987,78.9,20011],[7200,17233,80.1,20300],[7300,17479,81.2,20590],[7400,17724,82.4,20879],[7500,17970,83.5,21169],[7600,18216,84.6,21458],[7700,18462,85.8,21748],[7800,18708,86.9,22038],[7900,18953,88.1,22327],[8000,19199,89.2,22616],[8070,19371,90.0,22819]]},"10":{"label":"10 kg/cm²","density":"1.11 kg/ℓ","rows":[[100,46,0.2,51],[200,171,0.8,190],[300,358,1.7,397],[400,587,2.7,652],[500,841,3.9,934],[600,1102,5.1,1223],[700,1363,6.3,1513],[800,1623,7.5,1802],[900,1884,8.8,2091],[1000,2145,10.0,2381],[1100,2406,11.2,2671],[1200,2667,12.4,2960],[1300,2928,13.6,3250],[1400,3188,14.8,3539],[1500,3449,16.0,3828],[1600,3710,17.2,4118],[1700,3971,18.5,4408],[1800,4232,19.7,4698],[1900,4493,20.9,4987],[2000,4753,22.1,5276],[2100,5014,23.3,5566],[2200,5275,24.5,5855],[2300,5536,25.7,6145],[2400,5797,26.9,6435],[2500,6058,28.1,6724],[2600,6319,29.4,7014],[2700,6579,30.6,7303],[2800,6840,31.8,7592],[2900,7101,33.0,7882],[3000,7362,34.2,8172],[3100,7623,35.4,8462],[3200,7884,36.6,8751],[3300,8144,37.8,9040],[3400,8405,39.1,9330],[3500,8666,40.3,9619],[3600,8927,41.5,9909],[3700,9188,42.7,10199],[3800,9449,43.9,10488],[3900,9709,45.1,10777],[4000,9970,46.3,11067],[4100,10231,47.5,11356],[4200,10492,48.8,11646],[4300,10753,50.0,11936],[4400,11014,51.2,12226],[4500,11274,52.4,12514],[4600,11535,53.6,12804],[4700,11796,54.8,13094],[4800,12057,56.0,13383],[4900,12318,57.2,13673],[5000,12579,58.4,13963],[5100,12839,59.7,14251],[5200,13100,60.9,14541],[5300,13361,62.1,14831],[5400,13622,63.3,15120],[5500,13883,64.5,15410],[5600,14144,65.7,15700],[5700,14404,66.9,15988],[5800,14665,68.1,16278],[5900,14926,69.4,16568],[6000,15187,70.6,16858],[6100,15448,71.8,17147],[6200,15709,73.0,17437],[6300,15969,74.2,17726],[6400,16230,75.4,18015],[6500,16491,76.6,18305],[6600,16752,77.8,18595],[6700,17013,79.1,18884],[6800,17274,80.3,19174],[6900,17535,81.5,19464],[6950,17665,82.1,19608],[7000,17795,82.7,19752],[7100,18056,83.9,20042],[7200,18317,85.1,20332],[7300,18578,86.3,20622],[7400,18839,87.5,20911],[7500,19100,88.8,21201],[7600,19360,90.0,21490]]},"21":{"label":"21 kg/cm²","density":"1.02 kg/ℓ","rows":[[100,55,0.3,56],[200,202,0.9,205],[300,419,1.9,425],[400,680,3.2,690],[500,963,4.5,977],[600,1248,5.8,1267],[700,1534,7.1,1557],[800,1819,8.5,1846],[900,2104,9.8,2136],[1000,2389,11.1,2425],[1100,2675,12.4,2715],[1200,2960,13.8,3004],[1300,3245,15.1,3294],[1400,3530,16.4,3583],[1500,3816,17.7,3873],[1600,4101,19.1,4163],[1700,4386,20.4,4452],[1800,4671,21.7,4741],[1900,4957,23.0,5031],[2000,5242,24.4,5321],[2100,5527,25.7,5610],[2200,5812,27.0,5899],[2300,6098,28.3,6189],[2400,6383,29.7,6479],[2500,6668,31.0,6768],[2600,6953,32.3,7057],[2700,7239,33.6,7348],[2800,7524,35.0,7637],[2900,7809,36.3,7926],[3000,8094,37.6,8215],[3100,8380,38.9,8506],[3200,8665,40.3,8795],[3300,8950,41.6,9084],[3400,9235,42.9,9374],[3500,9521,44.2,9664],[3600,9806,45.6,9953],[3700,10091,46.9,10242],[3800,10376,48.2,10532],[3900,10662,49.5,10822],[4000,10947,50.9,11111],[4100,11232,52.2,11400],[4200,11517,53.5,11690],[4300,11803,54.8,11980],[4400,12088,56.2,12269],[4500,12373,57.5,12559],[4600,12658,58.8,12848],[4700,12944,60.1,13138],[4800,13229,61.5,13427],[4900,13514,62.8,13717],[5000,13799,64.1,14006],[5100,14085,65.4,14296],[5200,14370,66.8,14586],[5300,14655,68.1,14875],[5400,14940,69.4,15164],[5500,15226,70.7,15454],[5600,15511,72.1,15744],[5700,15796,73.4,16033],[5800,16081,74.7,16322],[5900,16367,76.1,16613],[6000,16652,77.4,16902],[6100,16937,78.7,17191],[6200,17222,80.0,17480],[6300,17508,81.4,17771],[6400,17793,82.7,18060],[6500,18078,84.0,18349],[6600,18363,85.3,18638],[6700,18649,86.7,18929],[6800,18934,88.0,19218],[6900,19219,89.3,19507],[6950,19362,90.0,19652]]}}}};
+      const GAS_ORDER = ["o2", "n2", "ar", "co2"];
+      const LOG_KEY = "gas_tank_all_logs_v1";
+      const PREF_KEY = "gas_tank_co2_pressure_v1";
+
+      const state = {
+        inputs: { o2: "", n2: "", ar: "", co2: "" },
+        co2Pressure: loadPref("10"),
+        activeTableGas: "o2",
+        results: {},
+        logs: loadLogs()
+      };
+
+      const el = {
+        tanksGrid: document.getElementById("secTanks"),
+        btnCopyAll: document.getElementById("btnCopyAll"),
+        btnLogAll: document.getElementById("btnLogAll"),
+        btnResetAll: document.getElementById("btnResetAll"),
+        logContainer: document.getElementById("logContainer"),
+        btnCopyLogs: document.getElementById("btnCopyLogs"),
+        btnClearLogs: document.getElementById("btnClearLogs"),
+        gasTabs: document.getElementById("gasTabs"),
+        refTableTitle: document.getElementById("refTableTitle"),
+        refTableBody: document.getElementById("refTableBody"),
+        btnScrollCurrent: document.getElementById("btnScrollCurrent"),
+        mobileNav: document.getElementById("mobileNav"),
+        toast: document.getElementById("toast")
+      };
+
+      let toastTimer = null;
+      let clearArmedUntil = 0;
+
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.toast.classList.remove("show"), 2000);
+      }
+
+      function fmtInt(n) { return Math.round(n).toLocaleString("ko-KR"); }
+      function fmtPct(n) { return Number(n).toFixed(1); }
+
+      function loadLogs() {
+        try {
+          const v = JSON.parse(localStorage.getItem(LOG_KEY) || "[]");
+          return Array.isArray(v) ? v : [];
+        } catch (e) { return []; }
+      }
+
+      function saveLogs() {
+        try { localStorage.setItem(LOG_KEY, JSON.stringify(state.logs)); } catch (e) {}
+      }
+
+      function loadPref(fallback) {
+        try {
+          const p = localStorage.getItem(PREF_KEY);
+          return p && ["4.3", "10", "21"].includes(p) ? p : fallback;
+        } catch (e) { return fallback; }
+      }
+
+      function savePref(p) {
+        try { localStorage.setItem(PREF_KEY, p); } catch (e) {}
+      }
+
+      function copyText(text, msg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(msg), () => fallbackCopy(text, msg));
+        } else {
+          fallbackCopy(text, msg);
+        }
+      }
+
+      function fallbackCopy(text, msg) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          showToast(document.execCommand("copy") ? msg : "복사에 실패했습니다.");
+        } catch (e) {
+          showToast("복사에 실패했습니다.");
+        }
+        document.body.removeChild(ta);
+      }
+
+      function getRows(gas) {
+        if (gas === "co2") {
+          return TANKS.co2.pressures[state.co2Pressure].rows;
+        }
+        return TANKS[gas].rows;
+      }
+
+      function getMaxRow(gas) {
+        const rows = getRows(gas);
+        const last = rows[rows.length - 1];
+        return { mm: last[0], liter: last[1], pct: last[2], kg: last[3] };
+      }
+
+      function lookup(gas, raw) {
+        const rows = getRows(gas);
+        const maxRow = getMaxRow(gas);
+        const trimmed = String(raw ?? "").trim();
+        if (trimmed === "") return { status: "empty", maxRow };
+        const mm = Number(trimmed);
+        if (!Number.isFinite(mm)) return { status: "invalid", maxRow };
+        if (mm < 0) return { status: "low", mm, maxRow };
+        if (mm > maxRow.mm) return { status: "high", mm, maxRow };
+        if (mm === 0) return { status: "exact", mm: 0, liter: 0, pct: 0.0, kg: 0, maxRow };
+
+        for (let i = 0; i < rows.length; i++) {
+          if (rows[i][0] === mm) {
+            return { status: "exact", mm: rows[i][0], liter: rows[i][1], pct: rows[i][2], kg: rows[i][3], maxRow };
+          }
+        }
+
+        let lower = { mm: 0, liter: 0, pct: 0.0, kg: 0 };
+        let upper = { mm: rows[0][0], liter: rows[0][1], pct: rows[0][2], kg: rows[0][3] };
+        for (let i = 0; i < rows.length; i++) {
+          if (rows[i][0] > mm) {
+            upper = { mm: rows[i][0], liter: rows[i][1], pct: rows[i][2], kg: rows[i][3] };
+            if (i > 0) lower = { mm: rows[i - 1][0], liter: rows[i - 1][1], pct: rows[i - 1][2], kg: rows[i - 1][3] };
+            break;
+          }
+        }
+        const ratio = (mm - lower.mm) / (upper.mm - lower.mm);
+        return {
+          status: "interpolated",
+          mm,
+          liter: Math.round(lower.liter + (upper.liter - lower.liter) * ratio),
+          pct: Math.round((lower.pct + (upper.pct - lower.pct) * ratio) * 10) / 10,
+          kg: Math.round(lower.kg + (upper.kg - lower.kg) * ratio),
+          lower,
+          upper,
+          maxRow
+        };
+      }
+
+      function buildTankCards() {
+        el.tanksGrid.innerHTML = GAS_ORDER.map((gas) => {
+          const t = TANKS[gas];
+          const maxRow = getMaxRow(gas);
+          const pressureHtml = gas === "co2"
+            ? `<div class="pressure-toggle" data-pressure-group="co2">
+                <button type="button" class="p-btn ${state.co2Pressure === "4.3" ? "active" : ""}" data-p="4.3">4.3</button>
+                <button type="button" class="p-btn ${state.co2Pressure === "10" ? "active" : ""}" data-p="10">10</button>
+                <button type="button" class="p-btn ${state.co2Pressure === "21" ? "active" : ""}" data-p="21">21 kg/cm²</button>
+              </div>`
+            : `<button type="button" class="btn btn-sm" data-open-table="${gas}">기준표</button>`;
+
+          return `
+            <article class="tank-card" data-gas="${gas}" style="--accent:${t.color}; --accent-soft:${t.colorSoft}; --accent-border:${t.colorBorder}; --accent-dark:${t.colorDark};">
+              <div class="tank-head">
+                <div>
+                  <div class="tank-title-row">
+                    <span class="gas-badge">${t.code}</span>
+                    <h2 class="tank-name">${t.name} 탱크</h2>
+                  </div>
+                  <div class="tank-spec" id="spec_${gas}">${t.model} · ${t.vol} · 최대 ${fmtInt(maxRow.mm)} mmH₂O</div>
+                </div>
+                ${pressureHtml}
+              </div>
+
+              <div class="input-row">
+                <div class="input-wrap">
+                  <input
+                    id="input_${gas}"
+                    class="level-input"
+                    type="number"
+                    inputmode="numeric"
+                    min="0"
+                    max="${maxRow.mm}"
+                    step="1"
+                    value="${state.inputs[gas]}"
+                    placeholder="레벨 입력"
+                    autocomplete="off"
+                    data-gas-input="${gas}"
+                  />
+                  <span class="input-unit">mmH₂O</span>
+                </div>
+                <button type="button" class="btn step-btn" data-step="-100" data-gas="${gas}">-100</button>
+                <button type="button" class="btn step-btn" data-step="100" data-gas="${gas}">+100</button>
+              </div>
+
+              <div class="slider-row">
+                <input
+                  id="slider_${gas}"
+                  class="level-slider"
+                  type="range"
+                  min="0"
+                  max="${maxRow.mm}"
+                  step="1"
+                  value="${state.inputs[gas] || 0}"
+                  data-gas-slider="${gas}"
+                  aria-label="${t.name} 레벨 슬라이더"
+                />
+                <span class="slider-max" id="maxLabel_${gas}">최대 ${fmtInt(maxRow.mm)}</span>
+              </div>
+
+              <div class="result-panel">
+                <div class="result-top">
+                  <span id="badge_${gas}" class="status-badge status-exact">표 일치</span>
+                  <div style="display:flex; gap:6px;">
+                    ${gas === "co2" ? `<button type="button" class="btn btn-sm" data-open-table="co2">기준표</button>` : ""}
+                    <button type="button" class="btn btn-copy-gas" data-copy-gas="${gas}">kg 복사</button>
+                  </div>
+                </div>
+                <div class="kg-row">
+                  <div class="kg-main">
+                    <span id="kg_${gas}" class="kg-num">—</span>
+                    <span class="kg-unit">kg</span>
+                  </div>
+                </div>
+                <div class="fill-bar-wrap" aria-hidden="true">
+                  <div id="bar_${gas}" class="fill-bar" style="width:0%"></div>
+                  <div class="fill-mark-90" title="90% 최대 기준"></div>
+                </div>
+                <div class="mini-stats">
+                  <div class="mini-stat">
+                    <div class="mini-stat-label">부피 (ℓ)</div>
+                    <div id="liter_${gas}" class="mini-stat-val">—</div>
+                  </div>
+                  <div class="mini-stat">
+                    <div class="mini-stat-label">충전율 (%)</div>
+                    <div id="pct_${gas}" class="mini-stat-val">—</div>
+                  </div>
+                  <div class="mini-stat">
+                    <div class="mini-stat-label">충전 가능</div>
+                    <div id="rem_${gas}" class="mini-stat-val">—</div>
+                  </div>
+                </div>
+                <div id="interp_${gas}" class="interp-line"></div>
+              </div>
+            </article>
+          `;
+        }).join("");
+      }
+
+      function updateGasUI(gas) {
+        const res = lookup(gas, state.inputs[gas]);
+        state.results[gas] = res;
+
+        const maxRow = res.maxRow;
+        const specEl = document.getElementById(`spec_${gas}`);
+        const inputEl = document.getElementById(`input_${gas}`);
+        const sliderEl = document.getElementById(`slider_${gas}`);
+        const maxLabelEl = document.getElementById(`maxLabel_${gas}`);
+        const badgeEl = document.getElementById(`badge_${gas}`);
+        const kgEl = document.getElementById(`kg_${gas}`);
+        const literEl = document.getElementById(`liter_${gas}`);
+        const pctEl = document.getElementById(`pct_${gas}`);
+        const remEl = document.getElementById(`rem_${gas}`);
+        const barEl = document.getElementById(`bar_${gas}`);
+        const interpEl = document.getElementById(`interp_${gas}`);
+
+        if (gas === "co2") {
+          const pInfo = TANKS.co2.pressures[state.co2Pressure];
+          specEl.textContent = `${TANKS.co2.model} · 기준압력 ${pInfo.label} · 최대 ${fmtInt(maxRow.mm)} mmH₂O`;
+          inputEl.max = String(maxRow.mm);
+          sliderEl.max = String(maxRow.mm);
+          maxLabelEl.textContent = `최대 ${fmtInt(maxRow.mm)}`;
+        }
+
+        if (res.status === "exact" || res.status === "interpolated") {
+          kgEl.textContent = fmtInt(res.kg);
+          literEl.textContent = `${fmtInt(res.liter)} ℓ`;
+          pctEl.textContent = `${fmtPct(res.pct)}%`;
+          remEl.textContent = `${fmtInt(Math.max(0, maxRow.kg - res.kg))} kg`;
+          barEl.style.width = `${Math.max(0, Math.min(100, res.pct))}%`;
+          sliderEl.value = String(Math.round(res.mm));
+
+          if (res.status === "exact") {
+            badgeEl.className = "status-badge status-exact";
+            badgeEl.textContent = res.mm === 0 ? "0 mmH₂O" : "표 일치 (정확값)";
+            interpEl.classList.remove("visible");
+          } else {
+            badgeEl.className = "status-badge status-interp";
+            badgeEl.textContent = `보간 (${fmtInt(res.lower.mm)}~${fmtInt(res.upper.mm)})`;
+            interpEl.classList.add("visible");
+            interpEl.innerHTML = `인접 구간 보간: <strong>${fmtInt(res.lower.mm)}→${fmtInt(res.lower.kg)}kg</strong> / <strong>${fmtInt(res.upper.mm)}→${fmtInt(res.upper.kg)}kg</strong>`;
+          }
+        } else {
+          kgEl.textContent = "—";
+          literEl.textContent = "—";
+          pctEl.textContent = "—";
+          remEl.textContent = "—";
+          barEl.style.width = "0%";
+          badgeEl.className = "status-badge status-warn";
+          sliderEl.value = String(res.status === "high" ? maxRow.mm : 0);
+          if (res.status === "high") {
+            badgeEl.textContent = `최대 ${fmtInt(maxRow.mm)} 초과`;
+            interpEl.classList.add("visible");
+            interpEl.innerHTML = `기준표 최대값은 <strong>${fmtInt(maxRow.mm)} mmH₂O (${fmtInt(maxRow.kg)} kg, 90%)</strong>입니다.`;
+          } else if (res.status === "low") {
+            badgeEl.textContent = "0 이상 입력";
+            interpEl.classList.remove("visible");
+          } else {
+            badgeEl.textContent = "숫자 입력 대기";
+            interpEl.classList.remove("visible");
+          }
+        }
+
+        if (state.activeTableGas === gas) {
+          renderReferenceTable();
+        }
+      }
+
+      function renderReferenceTable() {
+        const gas = state.activeTableGas;
+        const t = TANKS[gas];
+        const rows = getRows(gas);
+        const res = state.results[gas];
+        const activeMm = res && res.status === "exact" ? res.mm : null;
+        const lowerMm = res && res.status === "interpolated" ? res.lower.mm : null;
+        const upperMm = res && res.status === "interpolated" ? res.upper.mm : null;
+
+        const pSuffix = gas === "co2" ? ` — 기준압력 ${TANKS.co2.pressures[state.co2Pressure].label}` : "";
+        el.refTableTitle.textContent = `${t.name}(${t.code}) 전체 기준표 (${rows.length}구간${pSuffix}) · 행 클릭 시 바로 입력`;
+
+        el.refTableBody.innerHTML = rows.map((r, idx) => {
+          const [mm, liter, pct, kg] = r;
+          const cls = mm === activeMm ? "ref-row is-active" : (mm === lowerMm || mm === upperMm) ? "ref-row is-neighbor" : "ref-row";
+          const tag = idx === rows.length - 1 ? " (90% 최대)" : "";
+          return `<tr class="${cls}" data-mm="${mm}"><td>${fmtInt(mm)}${tag}</td><td>${fmtInt(liter)}</td><td>${fmtPct(pct)}%</td><td style="font-weight:800; color:${t.color};">${fmtInt(kg)}</td></tr>`;
+        }).join("");
+      }
+
+      function renderLogs() {
+        if (state.logs.length === 0) {
+          el.logContainer.innerHTML = `<div class="empty-log">아직 기록이 없습니다. 4개 탱크 레벨을 입력한 뒤 상단의 <strong>「4개 일괄 기록」</strong>을 누르면 한 줄씩 쌓입니다.</div>`;
+          return;
+        }
+        const cell = (obj) => obj && obj.kg !== null
+          ? `<strong>${fmtInt(obj.kg)} kg</strong><span class="log-sub">${fmtInt(obj.mm)} mmH₂O</span>`
+          : `<span style="color:#94a3b8;">—</span>`;
+
+        const body = state.logs.map((row) => `
+          <tr>
+            <td>${row.time}</td>
+            <td>${cell(row.o2)}</td>
+            <td>${cell(row.n2)}</td>
+            <td>${cell(row.ar)}</td>
+            <td>${cell(row.co2)}${row.co2P ? `<span class="log-sub">(${row.co2P}k)</span>` : ""}</td>
+            <td><button type="button" class="btn btn-danger-ghost" data-del-log="${row.id}">삭제</button></td>
+          </tr>
+        `).join("");
+
+        el.logContainer.innerHTML = `
+          <div class="table-scroll" style="max-height:240px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>시간</th><th>산소(LO₂)</th><th>질소(LN₂)</th><th>알곤(LAr)</th><th>탄산(LCO₂)</th><th></th>
+                </tr>
+              </thead>
+              <tbody>${body}</tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      function setGasInput(gas, val) {
+        const maxMm = getMaxRow(gas).mm;
+        const clamped = Math.max(0, Math.min(maxMm, val));
+        state.inputs[gas] = String(clamped);
+        const inputEl = document.getElementById(`input_${gas}`);
+        if (inputEl) inputEl.value = state.inputs[gas];
+        updateGasUI(gas);
+      }
+
+      function setActiveTableGas(gas) {
+        state.activeTableGas = gas;
+        el.gasTabs.querySelectorAll(".tab-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.gas === gas);
+        });
+        renderReferenceTable();
+      }
+
+      // Events
+      el.tanksGrid.addEventListener("input", (e) => {
+        const inp = e.target.closest("[data-gas-input]");
+        if (inp) {
+          const gas = inp.dataset.gasInput;
+          state.inputs[gas] = inp.value;
+          updateGasUI(gas);
+          return;
+        }
+        const sld = e.target.closest("[data-gas-slider]");
+        if (sld) {
+          setGasInput(sld.dataset.gasSlider, Number(sld.value));
+        }
+      });
+
+      el.tanksGrid.addEventListener("focusin", (e) => {
+        const inp = e.target.closest("[data-gas-input]");
+        if (inp) inp.select();
+      });
+
+      el.tanksGrid.addEventListener("click", (e) => {
+        const stepBtn = e.target.closest("[data-step]");
+        if (stepBtn) {
+          const gas = stepBtn.dataset.gas;
+          const cur = Number(state.inputs[gas]) || 0;
+          setGasInput(gas, cur + Number(stepBtn.dataset.step));
+          return;
+        }
+        const pBtn = e.target.closest("[data-p]");
+        if (pBtn) {
+          state.co2Pressure = pBtn.dataset.p;
+          savePref(state.co2Pressure);
+          el.tanksGrid.querySelectorAll("[data-p]").forEach((b) => b.classList.toggle("active", b === pBtn));
+          updateGasUI("co2");
+          showToast(`탄산 기준압력 ${TANKS.co2.pressures[state.co2Pressure].label} 선택됨`);
+          return;
+        }
+        const copyBtn = e.target.closest("[data-copy-gas]");
+        if (copyBtn) {
+          const gas = copyBtn.dataset.copyGas;
+          const r = state.results[gas];
+          if (!r || (r.status !== "exact" && r.status !== "interpolated")) {
+            showToast("복사할 유효한 kg 값이 없습니다.");
+            return;
+          }
+          copyText(String(r.kg), `${TANKS[gas].name} ${fmtInt(r.kg)} kg 복사 완료`);
+          return;
+        }
+        const tblBtn = e.target.closest("[data-open-table]");
+        if (tblBtn) {
+          setActiveTableGas(tblBtn.dataset.openTable);
+          document.getElementById("secTable").scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+
+      el.btnCopyAll.addEventListener("click", () => {
+        const parts = GAS_ORDER.map((gas) => {
+          const r = state.results[gas];
+          const label = gas === "co2" ? `탄산(${state.co2Pressure})` : TANKS[gas].name;
+          return r && (r.status === "exact" || r.status === "interpolated")
+            ? `${label}: ${fmtInt(r.kg)}kg`
+            : `${label}: -`;
+        });
+        copyText(parts.join(" / "), "4개 탱크 결과를 복사했습니다.");
+      });
+
+      el.btnLogAll.addEventListener("click", () => {
+        const now = new Date();
+        const time = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+        const pack = (gas) => {
+          const r = state.results[gas];
+          return r && (r.status === "exact" || r.status === "interpolated")
+            ? { mm: r.mm, kg: r.kg }
+            : { mm: null, kg: null };
+        };
+        if (GAS_ORDER.every((g) => pack(g).kg === null)) {
+          showToast("기록할 값이 없습니다. 레벨을 입력해 주세요.");
+          return;
+        }
+        state.logs.push({
+          id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          time,
+          o2: pack("o2"),
+          n2: pack("n2"),
+          ar: pack("ar"),
+          co2: pack("co2"),
+          co2P: state.co2Pressure
+        });
+        saveLogs();
+        renderLogs();
+        showToast("4개 탱크 측정값을 일괄 기록했습니다.");
+      });
+
+      el.btnResetAll.addEventListener("click", () => {
+        GAS_ORDER.forEach((gas) => {
+          state.inputs[gas] = "";
+          const inp = document.getElementById(`input_${gas}`);
+          if (inp) inp.value = "";
+          updateGasUI(gas);
+        });
+        showToast("모든 입력창을 비웠습니다.");
+      });
+
+      el.logContainer.addEventListener("click", (e) => {
+        const del = e.target.closest("[data-del-log]");
+        if (!del) return;
+        state.logs = state.logs.filter((x) => x.id !== del.dataset.delLog);
+        saveLogs();
+        renderLogs();
+        showToast("기록을 삭제했습니다.");
+      });
+
+      el.btnCopyLogs.addEventListener("click", () => {
+        if (state.logs.length === 0) {
+          showToast("복사할 기록이 없습니다.");
+          return;
+        }
+        const header = "일시\t산소(mmH2O)\t산소(kg)\t질소(mmH2O)\t질소(kg)\t알곤(mmH2O)\t알곤(kg)\t탄산압력\t탄산(mmH2O)\t탄산(kg)";
+        const lines = state.logs.map((r) => [
+          r.time,
+          r.o2?.mm ?? "", r.o2?.kg ?? "",
+          r.n2?.mm ?? "", r.n2?.kg ?? "",
+          r.ar?.mm ?? "", r.ar?.kg ?? "",
+          r.co2P ?? "", r.co2?.mm ?? "", r.co2?.kg ?? ""
+        ].join("\t"));
+        copyText(`${header}\n${lines.join("\n")}`, "엑셀 붙여넣기 형식으로 복사했습니다.");
+      });
+
+      el.btnClearLogs.addEventListener("click", () => {
+        if (state.logs.length === 0) return showToast("삭제할 기록이 없습니다.");
+        if (Date.now() > clearArmedUntil) {
+          clearArmedUntil = Date.now() + 3000;
+          return showToast("한 번 더 누르면 전체 삭제됩니다.");
+        }
+        clearArmedUntil = 0;
+        state.logs = [];
+        saveLogs();
+        renderLogs();
+        showToast("측정 기록을 모두 삭제했습니다.");
+      });
+
+      el.gasTabs.addEventListener("click", (e) => {
+        const btn = e.target.closest(".tab-btn");
+        if (!btn) return;
+        setActiveTableGas(btn.dataset.gas);
+      });
+
+      el.refTableBody.addEventListener("click", (e) => {
+        const row = e.target.closest("tr[data-mm]");
+        if (!row) return;
+        const mm = Number(row.dataset.mm);
+        setGasInput(state.activeTableGas, mm);
+        showToast(`${TANKS[state.activeTableGas].name} ${fmtInt(mm)} mmH₂O 입력됨`);
+      });
+
+      el.btnScrollCurrent.addEventListener("click", () => {
+        const r = state.results[state.activeTableGas];
+        if (!r || (r.status !== "exact" && r.status !== "interpolated")) {
+          showToast("먼저 유효한 레벨을 입력해 주세요.");
+          return;
+        }
+        const mm = r.status === "exact" ? r.mm : (r.lower.mm || 100);
+        const rowEl = el.refTableBody.querySelector(`tr[data-mm="${mm}"]`);
+        if (rowEl) rowEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+
+      el.mobileNav.addEventListener("click", (e) => {
+        const btn = e.target.closest(".mobile-nav-btn");
+        if (!btn) return;
+        const target = document.getElementById(btn.dataset.target);
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+        el.mobileNav.querySelectorAll(".mobile-nav-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      });
+
+      // Init
+      buildTankCards();
+      GAS_ORDER.forEach(updateGasUI);
+      renderReferenceTable();
+      renderLogs();
+    })();
+  </script>
+</body>
+</html>
