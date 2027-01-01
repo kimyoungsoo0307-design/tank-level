@@ -619,6 +619,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
 </head>
 <body>
   <div class="container">
@@ -1263,6 +1264,13 @@
       renderReferenceTable();
       renderLogs();
     })();
+  </script>
+  <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+    });
+  }
   </script>
 </body>
 </html>
